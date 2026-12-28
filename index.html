@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Varshini — Second Look</title>
+<meta name="claude:search" content="A personal blog by Varshini about electronics research and projects. Readers filter and open short posts on chips, FPGAs and drones, and can power up a grid of random memory bits. Clean, editorial look.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f4;--ink:#14213d;--soft:#51607d;--line:#c5cdda;--accent:#3a46c9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111a2e;--ink:#e6eaf4;--soft:#9daac4;--line:#2d3a57;--accent:#96a0ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111a2e;--ink:#e6eaf4;--soft:#9daac4;--line:#2d3a57;--accent:#96a0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.08rem/1.65 "Source Serif 4",Georgia,serif}
+main{max-width:42rem;margin:auto;padding:2.5rem 1.25rem}
+h1,h2,button{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+h1{font-size:clamp(2.8rem,11vw,5rem);line-height:.95;margin:0 0 1rem;letter-spacing:-.03em}
+h2{font-size:1.5rem;line-height:1.2;margin:0}
+.soft{color:var(--soft)}
+#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;margin:2rem 0 .75rem}
+#bits i{aspect-ratio:1;background:var(--line)}
+#bits i.on{background:var(--accent)}
+button{font-size:.95rem;font-weight:500;background:none;color:var(--ink);border:1px solid var(--line);border-radius:2rem;padding:.35rem .9rem;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:3rem 0 1rem}
+details{border-top:1px solid var(--line);padding:1.4rem 0}
+summary{cursor:pointer;list-style:none}
+summary p{margin:.4rem 0 0;color:var(--soft)}
+details[open] h2{color:var(--accent)}
+footer{border-top:1px solid var(--line);padding-top:1.5rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Objection to Normal</h1>
+<p>I’m Varshini, an electronics engineering student at CEG, Chennai. Here I write about my research and projects from the angle that isn’t in the abstract.</p>
+<div id="bits" aria-hidden="true"></div>
+<button id="power">Power it up again</button>
+<p class="soft">A toy simulation of memory waking up. Most cells prefer the same value every time, a few can’t decide. That habit can work like a fingerprint.</p>
+</header>
+<nav id="filters" aria-label="Topics"></nav>
+<section id="posts"></section>
+<footer class="soft">Questions or a different take? Come find me and argue.</footer>
+</main>
+<script>
+// Add a post: copy one block, edit it, put it at the top.
+const posts=[
+{topic:"Hardware security",title:"Your chip has a birthmark",hook:"Manufacturing flaws, seen as a feature.",body:["A chip factory’s whole job is sameness. Millions of transistors are drawn to the same dimensions, processed together and expected to behave identically.","They don’t. A few stray dopant atoms here, a slightly rougher edge there, and two “identical” transistors end up with different threshold voltages. Usually we call this mismatch and design around it.","Now look at an SRAM cell. It’s two inverters feeding each other, built to hold a 0 or a 1. At power-up, nobody has told it which. The two sides race, and the tiny mismatch often decides the winner. Read thousands of cells and you get a pattern that belongs largely to that one chip.","That’s the idea behind an SRAM PUF (physical unclonable function): instead of storing a secret key in memory, you regenerate it from the silicon’s own quirks.","The trouble is that some cells can’t make up their minds. Heat, supply noise and ageing can flip them, and a key that is wrong by even one bit is wrong. So the real craft lies in picking reliable cells and correcting the errors that remain.","A flaw, then, can be an identity, as long as you can get it to tell the same story twice."]},
+{topic:"Analog design",title:"The amplifier that hears things",hook:"Offset, told from the op-amp’s point of view.",body:["An ideal op-amp with equal inputs sits quietly. A real one is convinced it hears a difference.","That phantom signal is input offset voltage, born from transistors that were drawn as twins and built as cousins.","Reducing it is a negotiation between area, power, speed and stability. No setting wins all four."]},
+{topic:"FPGA",title:"Finding a whisper from space",hook:"A GNSS correlator as a very patient listener.",body:["A navigation satellite’s signal reaches the ground weaker than the background noise.","The receiver finds it by already knowing the tune. It slides a local copy of the satellite’s code along the input until the two suddenly agree.","An FPGA suits this because many guesses can be checked in step, clock after clock."]},
+{topic:"Drones",title:"A drone is always falling",hook:"Flight control as a habit of catching yourself.",body:["A quadcopter has no natural wish to stay level. It stays up because software keeps correcting it.","A PID controller asks how wrong am I, how long have I been wrong, and how fast is that changing. A fuzzy self-tuning layer adds a fourth question: should I react differently right now?"]}
+];
+let topic="All";
+const $=id=>document.getElementById(id);
+function render(){
+  $("filters").innerHTML=["All",...new Set(posts.map(p=>p.topic))].map(t=>`<button aria-pressed="${t===topic}">${t}</button>`).join("");
+  $("posts").innerHTML=posts.filter(p=>topic==="All"||p.topic===topic).map(p=>`<details><summary><h2>${p.title}</h2><p>${p.hook} <small>(${p.topic})</small></p></summary>${p.body.map(x=>`<p>${x}</p>`).join("")}</details>`).join("");
+}
+$("filters").onclick=e=>{if(e.target.tagName==="BUTTON"){topic=e.target.textContent;render();[...$("filters").children].find(b=>b.textContent===topic).focus()}};
+const bias=Array.from({length:256},()=>Math.random()<.12?.5:Math.random()<.5?0:1);
+function power(){$("bits").innerHTML=bias.map(b=>`<i class="${Math.random()<b?"on":""}"></i>`).join("")}
+$("power").onclick=power;
+power();render();
+</script>
+</body>
+</html>
